@@ -16,6 +16,12 @@ Include `brute_force.hpp` and pass a parsed formula to `sat::solve_brute_force(f
 
 The independent checker `sat::validates_model(formula, assignment)` verifies the assignment length and checks every clause against the supplied Boolean values. Index zero is variable 1. The oracle checks every witness before returning it. The limit of 20 declared variables bounds exponential search work. Larger inputs raise `std::length_error`.
 
+## Day 4
+
+Use `PartialAssignment(n)` to track one-based variables. Each starts unassigned. Assigning the same value again succeeds, a conflicting assignment returns false and preserves the old value, and `unassign` clears one variable. IDs outside 1 through n raise `std::out_of_range`.
+
+Call `evaluate_clause(clause, assignment)` to classify a clause. A satisfied clause holds under every extension of the assignment. A conflicting clause holds under none. A unit clause forces the returned signed literal. An unresolved clause still has multiple distinct ways to satisfy it. Repetitions count once, complementary literals make a tautology, and an empty clause is always conflicting.
+
 ## Build and test
 
 Install GNU Make and a C++17 compiler. The model uses only the standard library. From the repository root, run:
@@ -24,8 +30,8 @@ Install GNU Make and a C++17 compiler. The model uses only the standard library.
 make test
 ```
 
-The suite checks the model, DIMACS parser and brute-force oracle. Oracle tests cover the five worked instances and compare 512 two-variable formulas against hand-written truth tables. Use `make clean` to remove build products.
+The suite checks the model, DIMACS parser, brute-force oracle and partial-assignment evaluator. Oracle tests cover the five worked instances and compare 512 two-variable formulas against hand-written truth tables. Use `make clean` to remove build products.
 
 ## Planned solver
 
-The next milestones are partial assignment evaluation, unit propagation and DPLL. The solver CLI and benchmarks follow later.
+The next milestones are unit propagation and DPLL. The solver CLI and benchmarks follow later.
