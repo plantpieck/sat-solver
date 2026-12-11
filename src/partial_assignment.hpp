@@ -12,6 +12,8 @@ public:
         values_.resize(static_cast<std::size_t>(variables));
     }
 
+    int variable_count() const { return static_cast<int>(values_.size()); }
+
     std::optional<bool> value(int variable) const { return values_[index(variable)]; }
 
     // Reject a conflicting write without changing the existing decision.
