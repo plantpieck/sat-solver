@@ -22,6 +22,12 @@ Use `PartialAssignment(n)` to track one-based variables. Each starts unassigned.
 
 Call `evaluate_clause(clause, assignment)` to classify a clause. A satisfied clause holds under every extension of the assignment. A conflicting clause holds under none. A unit clause forces the returned signed literal. An unresolved clause still has multiple distinct ways to satisfy it. Repetitions count once, complementary literals make a tautology, and an empty clause is always conflicting.
 
+## Day 5
+
+Include `propagation.hpp` and call `propagate_units(formula, starting_assignment)` with matching variable counts. The function scans clauses, assigns each forced literal immediately, and repeats until a full pass makes no changes. Each successful inference assigns a previously unset variable, so the scan terminates.
+
+The result holds the extended assignment and an optional zero-based index of a falsified clause. A conflict rules out the starting branch. A conflict-free fixed point may still require search. The caller retains the original assignment for backtracking.
+
 ## Build and test
 
 Install GNU Make and a C++17 compiler. The model uses only the standard library. From the repository root, run:
@@ -30,8 +36,8 @@ Install GNU Make and a C++17 compiler. The model uses only the standard library.
 make test
 ```
 
-The suite checks the model, DIMACS parser, brute-force oracle and partial-assignment evaluator. Oracle tests cover the five worked instances and compare 512 two-variable formulas against hand-written truth tables. Use `make clean` to remove build products.
+The suite checks the model, DIMACS parser, brute-force oracle partial-assignment evaluator and unit propagation. Oracle tests cover the five worked instances and compare 512 two-variable formulas against hand-written truth tables. Use `make clean` to remove build products.
 
 ## Planned solver
 
-The next milestones are unit propagation and DPLL. The solver CLI and benchmarks follow later.
+The next milestone is recursive DPLL with branching and backtracking. The solver CLI and benchmarks follow later.
