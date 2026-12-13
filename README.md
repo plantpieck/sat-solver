@@ -52,6 +52,21 @@ The library entry point is `sat::solve_dpll(formula)`. The executable exits with
 
 DPLL and brute force agreed on all 1,518 bounded test cases. The [differential testing report](docs/differential-testing.md) records input families, witness checks, results and reproduction commands.
 
+## Day 8
+
+Run the CLI demo from the repository root:
+
+```sh
+make solver
+./build/sat-solver instances/forced.cnf --algorithm dpll --timeout-ms 1000
+./build/sat-solver instances/conflict.cnf
+./build/sat-solver instances/forced.cnf --timeout-ms 0
+```
+
+The first command after the build prints `s SATISFIABLE` and the model `v -1 2 0`. The second prints `s UNSATISFIABLE`. The third prints `s UNKNOWN`. Only SAT includes a model. All three statuses exit with 0. Invalid DIMACS, unreadable files and option errors exit with 2 and a diagnostic on stderr.
+
+DPLL is the default algorithm. Omitting the timeout runs the search to completion. The timeout accepts whole milliseconds from 0 to 2147483647 on the supported build. Its clock starts after parsing. A zero budget expires immediately. Positive budgets are cooperative: the solver checks a monotonic clock during propagation, recursive search and before returning the final result. An individual clause evaluation or model check may finish after the deadline before control returns. Library callers may supply a deadline to `solve_dpll` and catch `sat::SearchTimeout`.
+
 ## Build and test
 
 Install GNU Make and a C++17 compiler. The model uses only the standard library. From the repository root, run:
@@ -64,4 +79,4 @@ The suite checks the model, DIMACS parser, brute-force oracle, partial-assignmen
 
 ## Planned solver
 
-The next milestone adds CLI options and timeout handling. Benchmarks follow later.
+The next milestone designs watched-literal propagation.

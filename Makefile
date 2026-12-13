@@ -2,7 +2,7 @@ CXX ?= c++
 CXXFLAGS ?= -O2 -Wall -Wextra -Wpedantic
 
 .PHONY: test clean solver
-DPLL_HEADERS = src/dpll.hpp src/assignment.hpp src/propagation.hpp src/clause_evaluator.hpp src/partial_assignment.hpp src/model.hpp
+DPLL_HEADERS = src/dpll.hpp src/assignment.hpp src/propagation.hpp src/deadline.hpp src/clause_evaluator.hpp src/partial_assignment.hpp src/model.hpp
 test: build/model_test build/dimacs_test build/brute_force_test build/evaluator_test build/propagation_test build/dpll_test build/differential_test build/sat-solver
 	./build/model_test
 	./build/dimacs_test
@@ -11,6 +11,7 @@ test: build/model_test build/dimacs_test build/brute_force_test build/evaluator_
 	./build/propagation_test
 	./build/dpll_test
 	./build/differential_test
+	sh tests/cli_status_test.sh
 
 build/model_test: tests/model_test.cpp src/model.hpp
 	mkdir -p build
@@ -28,7 +29,7 @@ build/evaluator_test: tests/evaluator_test.cpp src/partial_assignment.hpp src/cl
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $< -o $@
 
-build/propagation_test: tests/propagation_test.cpp src/propagation.hpp src/partial_assignment.hpp src/clause_evaluator.hpp src/model.hpp
+build/propagation_test: tests/propagation_test.cpp src/propagation.hpp src/deadline.hpp src/partial_assignment.hpp src/clause_evaluator.hpp src/model.hpp
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $< -o $@
 
