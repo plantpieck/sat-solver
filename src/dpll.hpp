@@ -6,11 +6,14 @@
 namespace sat {
 namespace detail {
 
-inline std::optional<Assignment> search_dpll(const Formula& formula, PartialAssignment branch) {
-    auto state = propagate_units(formula, std::move(branch));
+inline std::optional<Assignment> search_dpll(const Formula& formula, PartialAssignment branch,
+                                             Deadline deadline) {
+    check_deadline(deadline);
+    auto state = propagate_units(formula, std::move(branch), deadline);
     if (state.conflict_clause) return std::nullopt;
 
     for (const Clause& clause : formula.clauses()) {
+        check_deadline(deadline);
         if (evaluate_clause(clause, state.assignment).status != ClauseStatus::unresolved)
             continue;
         for (const Literal& literal : clause) {
@@ -19,7 +22,7 @@ inline std::optional<Assignment> search_dpll(const Formula& formula, PartialAssi
             for (bool choice : {true, false}) {
                 auto child = state.assignment;
                 child.assign(variable, choice);
-                auto witness = search_dpll(formula, std::move(child));
+                auto witness = search_dpll(formula, std::move(child), deadline);
                 if (witness) return witness;
             }
             return std::nullopt;
@@ -36,8 +39,11 @@ inline std::optional<Assignment> search_dpll(const Formula& formula, PartialAssi
 
 } // namespace detail
 
-inline std::optional<Assignment> solve_dpll(const Formula& formula) {
-    return detail::search_dpll(formula, PartialAssignment(formula.variable_count()));
+inline std::optional<Assignment> solve_dpll(const Formula& formula, Deadline deadline = std::nullopt) {
+    check_deadline(deadline);
+    auto model = detail::search_dpll(formula, PartialAssignment(formula.variable_count()), deadline);
+    check_deadline(deadline);
+    return model;
 }
 
 } // namespace sat
