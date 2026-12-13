@@ -28,6 +28,26 @@ Include `propagation.hpp` and call `propagate_units(formula, starting_assignment
 
 The result holds the extended assignment and an optional zero-based index of a falsified clause. A conflict rules out the starting branch. A conflict-free fixed point may still require search. The caller retains the original assignment for backtracking.
 
+## Day 6
+
+Build and run the recursive DPLL solver on a DIMACS file:
+
+```sh
+make solver
+./build/sat-solver instances/forced.cnf
+```
+
+Expected output:
+
+```text
+s SATISFIABLE
+v -1 2 0
+```
+
+Each recursive call propagates units to a fixed point. On conflict it backtracks. Otherwise it branches on the first unassigned variable in the first unresolved clause, trying true and then false with separate assignments. If every clause is satisfied, remaining variables default to false and the complete witness is checked. Exhausting both branches proves the current branch unsatisfiable. Worst-case search is exponential and recursion depth grows with branching decisions.
+
+The library entry point is `sat::solve_dpll(formula)`. The executable exits with 0 for either verdict and 2 for input or execution errors.
+
 ## Build and test
 
 Install GNU Make and a C++17 compiler. The model uses only the standard library. From the repository root, run:
@@ -36,8 +56,8 @@ Install GNU Make and a C++17 compiler. The model uses only the standard library.
 make test
 ```
 
-The suite checks the model, DIMACS parser, brute-force oracle partial-assignment evaluator and unit propagation. Oracle tests cover the five worked instances and compare 512 two-variable formulas against hand-written truth tables. Use `make clean` to remove build products.
+The suite checks the model, DIMACS parser, brute-force oracle, partial-assignment evaluator, unit propagation and DPLL. Oracle tests cover the five worked instances and compare 512 two-variable formulas against hand-written truth tables. Use `make clean` to remove build products.
 
 ## Planned solver
 
-The next milestone is recursive DPLL with branching and backtracking. The solver CLI and benchmarks follow later.
+The next milestone expands differential testing against the brute-force oracle. Timeout handling and benchmarks follow later.

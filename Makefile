@@ -1,13 +1,15 @@
 CXX ?= c++
 CXXFLAGS ?= -O2 -Wall -Wextra -Wpedantic
 
-.PHONY: test clean
-test: build/model_test build/dimacs_test build/brute_force_test build/evaluator_test build/propagation_test
+.PHONY: test clean solver
+DPLL_HEADERS = src/dpll.hpp src/assignment.hpp src/propagation.hpp src/clause_evaluator.hpp src/partial_assignment.hpp src/model.hpp
+test: build/model_test build/dimacs_test build/brute_force_test build/evaluator_test build/propagation_test build/dpll_test build/sat-solver
 	./build/model_test
 	./build/dimacs_test
 	./build/brute_force_test
 	./build/evaluator_test
 	./build/propagation_test
+	./build/dpll_test
 
 build/model_test: tests/model_test.cpp src/model.hpp
 	mkdir -p build
@@ -26,6 +28,16 @@ build/evaluator_test: tests/evaluator_test.cpp src/partial_assignment.hpp src/cl
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $< -o $@
 
 build/propagation_test: tests/propagation_test.cpp src/propagation.hpp src/partial_assignment.hpp src/clause_evaluator.hpp src/model.hpp
+	mkdir -p build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $< -o $@
+
+solver: build/sat-solver
+
+build/sat-solver: src/main.cpp src/dimacs.hpp $(DPLL_HEADERS)
+	mkdir -p build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $< -o $@
+
+build/dpll_test: tests/dpll_test.cpp src/brute_force.hpp $(DPLL_HEADERS)
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $< -o $@
 
