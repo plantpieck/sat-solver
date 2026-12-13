@@ -48,6 +48,10 @@ Each recursive call propagates units to a fixed point. On conflict it backtracks
 
 The library entry point is `sat::solve_dpll(formula)`. The executable exits with 0 for either verdict and 2 for input or execution errors.
 
+## Day 7
+
+DPLL and brute force agreed on all 1,518 bounded test cases. The [differential testing report](docs/differential-testing.md) records input families, witness checks, results and reproduction commands.
+
 ## Build and test
 
 Install GNU Make and a C++17 compiler. The model uses only the standard library. From the repository root, run:
@@ -60,4 +64,4 @@ The suite checks the model, DIMACS parser, brute-force oracle, partial-assignmen
 
 ## Planned solver
 
-The next milestone expands differential testing against the brute-force oracle. Timeout handling and benchmarks follow later.
+The next milestone adds CLI options and timeout handling. Benchmarks follow later.

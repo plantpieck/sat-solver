@@ -3,13 +3,14 @@ CXXFLAGS ?= -O2 -Wall -Wextra -Wpedantic
 
 .PHONY: test clean solver
 DPLL_HEADERS = src/dpll.hpp src/assignment.hpp src/propagation.hpp src/clause_evaluator.hpp src/partial_assignment.hpp src/model.hpp
-test: build/model_test build/dimacs_test build/brute_force_test build/evaluator_test build/propagation_test build/dpll_test build/sat-solver
+test: build/model_test build/dimacs_test build/brute_force_test build/evaluator_test build/propagation_test build/dpll_test build/differential_test build/sat-solver
 	./build/model_test
 	./build/dimacs_test
 	./build/brute_force_test
 	./build/evaluator_test
 	./build/propagation_test
 	./build/dpll_test
+	./build/differential_test
 
 build/model_test: tests/model_test.cpp src/model.hpp
 	mkdir -p build
@@ -38,6 +39,10 @@ build/sat-solver: src/main.cpp src/dimacs.hpp $(DPLL_HEADERS)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $< -o $@
 
 build/dpll_test: tests/dpll_test.cpp src/brute_force.hpp $(DPLL_HEADERS)
+	mkdir -p build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $< -o $@
+
+build/differential_test: tests/differential_test.cpp src/brute_force.hpp $(DPLL_HEADERS)
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $< -o $@
 
