@@ -67,6 +67,10 @@ The first command after the build prints `s SATISFIABLE` and the model `v -1 2 0
 
 DPLL is the default algorithm. Omitting the timeout runs the search to completion. The timeout accepts whole milliseconds from 0 to 2147483647 on the supported build. Its clock starts after parsing. A zero budget expires immediately. Positive budgets are cooperative: the solver checks a monotonic clock during propagation, recursive search and before returning the final result. An individual clause evaluation or model check may finish after the deadline before control returns. Library callers may supply a deadline to `solve_dpll` and catch `sat::SearchTimeout`.
 
+## Day 9
+
+The [watchlist design](docs/watched-literals.md) describes the two-watch invariant, updates and backtracking. Twelve reusable fixtures are checked against the scan-based propagator.
+
 ## Build and test
 
 Install GNU Make and a C++17 compiler. The model uses only the standard library. From the repository root, run:
@@ -79,4 +83,4 @@ The suite checks the model, DIMACS parser, brute-force oracle, partial-assignmen
 
 ## Planned solver
 
-The next milestone designs watched-literal propagation.
+The next milestone implements watch initialization and movement.
