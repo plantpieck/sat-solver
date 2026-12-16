@@ -22,15 +22,15 @@ On the model line, a negative identifier assigns false, a positive identifier as
 
 ## Algorithm
 
-DPLL repeatedly scans the clauses and propagates unit literals until no more assignments are forced. It then selects the first unassigned variable in an unresolved clause and searches both truth values as needed. A conflict triggers backtracking. Each recursive branch has its own partial assignment.
+DPLL uses [two watched literals](docs/watched-literals.md) to propagate assignments. When a literal becomes false, the solver revisits clauses watching that literal. It moves the watch when possible, enqueues a forced assignment when only one literal remains, and backtracks if a clause becomes false.
 
-Repeated scans and branch-local copies keep the implementation straightforward to inspect, but can be expensive on large inputs. A [design note on two-watched literals](docs/watched-literals.md) describes a proposed alternative to full clause scans.
+Decisions and implications share a single assignment trail. After a conflict, the solver removes assignments made since the last decision boundary and tries the other truth value. Watch positions remain valid across backtracking.
 
 ## Testing
 
 Run `make test` from the repository root. The suite covers DIMACS parsing, clause evaluation, propagation, backtracking and command-line results.
 
-DPLL agreed with a separate brute-force solver on all 1,518 bounded test cases, including 1,000 reproducible random formulas. For each of the 448 satisfiable cases, the tests checked both solvers’ assignments against the input. The [differential testing report](docs/differential-testing.md) gives the input ranges, seed and reproduction commands.
+The differential suite compares DPLL with brute force on 2,018 bounded formulas and validates both assignments for every satisfiable input. It includes 500 three-literal CNFs with distinct variables in each clause to exercise propagation after branching. The [differential testing report](docs/differential-testing.md) describes the original 1,518-case corpus.
 
 ## License
 
