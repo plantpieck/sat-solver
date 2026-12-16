@@ -3,7 +3,8 @@ CXXFLAGS ?= -O2 -Wall -Wextra -Wpedantic
 
 .PHONY: test clean solver
 DPLL_HEADERS = src/watch_index.hpp src/dpll.hpp src/assignment.hpp src/propagation.hpp src/deadline.hpp src/clause_evaluator.hpp src/partial_assignment.hpp src/model.hpp
-test: build/expression_test build/model_test build/dimacs_test build/brute_force_test build/evaluator_test build/propagation_test build/dpll_test build/differential_test build/watch_fixture_test build/watch_index_test build/sat-solver
+test: build/tseitin_test build/expression_test build/model_test build/dimacs_test build/brute_force_test build/evaluator_test build/propagation_test build/dpll_test build/differential_test build/watch_fixture_test build/watch_index_test build/sat-solver
+	./build/tseitin_test
 	./build/expression_test
 	./build/model_test
 	./build/dimacs_test
@@ -15,6 +16,10 @@ test: build/expression_test build/model_test build/dimacs_test build/brute_force
 	./build/watch_fixture_test
 	./build/watch_index_test
 	sh tests/cli_status_test.sh
+
+build/tseitin_test: tests/tseitin_test.cpp src/tseitin.hpp src/expression.hpp $(DPLL_HEADERS)
+	mkdir -p build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $< -o $@
 
 build/expression_test: tests/expression_test.cpp src/expression.hpp
 	mkdir -p build
@@ -42,7 +47,7 @@ build/propagation_test: tests/propagation_test.cpp src/propagation.hpp src/deadl
 
 solver: build/sat-solver
 
-build/sat-solver: src/main.cpp src/dimacs.hpp $(DPLL_HEADERS)
+build/sat-solver: src/main.cpp src/tseitin.hpp src/expression.hpp src/dimacs.hpp $(DPLL_HEADERS)
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $< -o $@
 
