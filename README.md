@@ -30,6 +30,18 @@ Use `--expr` for a propositional formula with uppercase `NOT`, `AND` and `OR` (h
 
 The Tseitin encoder introduces one auxiliary variable per operator and asserts the root. A truth assignment to the named variables satisfies the expression exactly when it extends to a model of the generated CNF. Expression mode prints the named variables of that model.
 
+## Generate DIMACS instances
+
+With Python 3.7 or later, generate a pigeonhole instance or an undirected graph coloring instance:
+
+```sh
+python3 instances/generate.py pigeonhole 3 2 > pigeons.cnf
+python3 instances/generate.py coloring 3 3 1,2 2,3 3,1 > triangle.cnf
+./build/sat-solver triangle.cnf
+```
+
+The first example asks whether three pigeons fit into two distinct holes (UNSAT). The second asks whether the triangle has a proper three-coloring (SAT). Supply the vertex count, color count and edges as one-based endpoint pairs. Isolated vertices are included in the vertex count. In either encoding, positive variable `(u - 1) * k + c` selects hole or color `c` for pigeon or vertex `u`, with `k` choices per item.
+
 ## Algorithm
 
 DPLL uses [two watched literals](docs/watched-literals.md) to propagate assignments. When a literal becomes false, the solver revisits clauses watching that literal. It moves the watch when possible, enqueues a forced assignment when only one literal remains, and backtracks if a clause becomes false.
