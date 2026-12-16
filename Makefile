@@ -3,7 +3,8 @@ CXXFLAGS ?= -O2 -Wall -Wextra -Wpedantic
 
 .PHONY: test clean solver
 DPLL_HEADERS = src/watch_index.hpp src/dpll.hpp src/assignment.hpp src/propagation.hpp src/deadline.hpp src/clause_evaluator.hpp src/partial_assignment.hpp src/model.hpp
-test: build/model_test build/dimacs_test build/brute_force_test build/evaluator_test build/propagation_test build/dpll_test build/differential_test build/watch_fixture_test build/watch_index_test build/sat-solver
+test: build/expression_test build/model_test build/dimacs_test build/brute_force_test build/evaluator_test build/propagation_test build/dpll_test build/differential_test build/watch_fixture_test build/watch_index_test build/sat-solver
+	./build/expression_test
 	./build/model_test
 	./build/dimacs_test
 	./build/brute_force_test
@@ -14,6 +15,10 @@ test: build/model_test build/dimacs_test build/brute_force_test build/evaluator_
 	./build/watch_fixture_test
 	./build/watch_index_test
 	sh tests/cli_status_test.sh
+
+build/expression_test: tests/expression_test.cpp src/expression.hpp
+	mkdir -p build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $< -o $@
 
 build/model_test: tests/model_test.cpp src/model.hpp
 	mkdir -p build
