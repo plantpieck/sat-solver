@@ -1,0 +1,5 @@
+p OR q AND NOT r
+(p OR q) AND NOT r
+NOT NOT ready_1
+p AND NOT p
+(sensor_ok AND enabled) OR override
