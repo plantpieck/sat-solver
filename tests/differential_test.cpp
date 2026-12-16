@@ -76,9 +76,28 @@ int main() {
         compare(Formula(variables, std::move(clauses)),
                 "seed " + std::to_string(seed) + " case " + std::to_string(i), random);
     }
+    // Three-literal clauses avoid early root units and exercise deeper decisions.
+    Totals three_sat;
+    for (int i = 0; i < 500; ++i) {
+        std::vector<Clause> clauses;
+        const int count = 20 + rng() % 26;
+        for (int j = 0; j < count; ++j) {
+            Clause clause;
+            unsigned used = 0;
+            while (clause.size() < 3) {
+                const int variable = 1 + rng() % 8;
+                if (used & (1u << variable)) continue;
+                used |= 1u << variable;
+                clause.emplace_back(rng() % 2 ? variable : -variable);
+            }
+            clauses.push_back(std::move(clause));
+        }
+        compare(Formula(8, std::move(clauses)), "3-SAT case " + std::to_string(i), three_sat);
+    }
     for (const auto& group : {std::make_pair("edge", edge),
                               std::make_pair("exhaustive", exhaustive),
-                              std::make_pair("random", random)})
+                              std::make_pair("random", random),
+                              std::make_pair("3-SAT", three_sat)})
         std::cout << group.first << ": SAT " << group.second.sat
                   << ", UNSAT " << group.second.unsat << '\n';
 }
